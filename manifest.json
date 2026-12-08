@@ -1,0 +1,8 @@
+{
+  "title": "TB Dashbord",
+  "description": "Total Betong prosjektdashbord: betong m³, støpestatus, uker, Konstruksjons del og milepæler",
+  "url": "https://totalbetong1234.github.io/TB-Dashboard/index.html",
+  "icon": "https://totalbetong1234.github.io/TB-Dashboard/icon.svg",
+  "infoUrl": "https://totalbetong1234.github.io/TB-Dashboard/README.md",
+  "extensionType": ["project"]
+}

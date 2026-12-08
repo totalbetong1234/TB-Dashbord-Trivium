@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TB Dashbord</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://components.connect.trimble.com/trimble-connect-workspace-api/index.js"></script>
+</head>
+<body>
+ <div id="report">
+  <header>
+    <img src="icon.svg" alt="">
+    <div>
+      <h1 id="title">TB Dashbord</h1>
+      <div class="sub" id="sub">Kobler til Trimble Connect …</div>
+      <div class="sub stamp" id="printStamp"></div>
+    </div>
+    <span class="badge" id="srcBadge">Eksempeldata</span>
+    <span class="sub noprint">v0.4.1</span>
+    <div class="spacer"></div>
+    <span class="sub noprint" id="exportInfo"></span>
+    <button id="xlsxBtn" class="noprint" title="Last ned alle tabellene som Excel (flere ark)">Excel</button>
+    <button id="pdfBtn" class="noprint" title="Last ned dashbordet som PDF (A4)">PDF</button>
+    <button id="reload" class="noprint" title="Les dataene på nytt">Oppdater</button>
+  </header>
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="grid">
+    <!-- Nøkkeltall -->
+    <section class="card kpi span3"><div class="lab">Betong totalt</div><div class="val" id="kTotal">–</div><div class="foot" id="kTotalF"></div></section>
+    <section class="card kpi span3"><div class="lab">Støpt</div><div class="val" id="kCast">–</div><div class="foot" id="kCastF"></div></section>
+    <section class="card kpi span3"><div class="lab">Planlagt støpedato</div><div class="val" id="kPlan">–</div><div class="foot" id="kPlanF"></div></section>
+    <section class="card kpi span3"><div class="lab" id="kPerL">Bare planlagt periode</div><div class="val" id="kPer">–</div><div class="foot" id="kPerF"></div></section>
+
+    <!-- Uker -->
+    <section class="card span8">
+      <h2>Betong per uke</h2>
+      <div class="desc">m³ etter Støpe dato. Elementer uten støpedato, men med Planlagt start/slutt, er fordelt jevnt over perioden. 4 uker tilbake og 12 uker fram.</div>
+      <div class="tools">
+        <div class="legend" id="wkLegend" style="margin:0"></div>
+        <div class="spacer"></div>
+        <label>Kapasitet m³/uke <input type="number" id="cap" min="0" step="10" placeholder="–"></label>
+      </div>
+      <div class="chartwrap" id="wkWrap"></div>
+      <details class="noprint"><summary>Vis som tabell</summary><div id="wkTable"></div></details>
+    </section>
+
+    <!-- Neste støp -->
+    <section class="card span4">
+      <h2>Neste støp</h2>
+      <div class="desc">Støpedatoer de kommende 14 dagene.</div>
+      <div id="nextList"></div>
+    </section>
+
+    <!-- Konstruksjoner -->
+    <section class="card span6">
+      <h2>Støpt per konstruksjon</h2>
+      <div class="desc">Antall og m³ som er støpt av hver konstruksjonstype.</div>
+      <div class="legend" id="typeLegend"></div>
+      <div id="typeList"></div>
+    </section>
+
+    <!-- PK-koder -->
+    <section class="card span6">
+      <h2>Mengde per PK-kode</h2>
+      <div class="desc">m³ per PK-kode, fordelt på status.</div>
+      <div class="legend" id="pkLegend"></div>
+      <div id="pkList"></div>
+    </section>
+
+    <!-- Avregning -->
+    <section class="card span12">
+      <h2>Støpt per måned per PK-kode</h2>
+      <div class="desc" id="monthDesc">m³ per måned – grunnlag for avregning.</div>
+      <div class="tools" style="margin-bottom:6px">
+        <label hidden>Måned etter <select id="monthBasis"><option value="cast">Støpe dato</option><option value="bill">Avregning</option></select></label>
+        <span id="monthNote"></span>
+        <div class="spacer"></div><button id="csvBtn" class="noprint">Last ned CSV</button>
+      </div>
+      <div id="monthTable"></div>
+    </section>
+
+    <!-- Plan mot faktisk -->
+    <section class="card span12" id="pvaCard" hidden>
+      <h2>Plan mot faktisk</h2>
+      <div class="desc">Planlagt start/slutt mot faktisk Støpe dato, per planlagt periode. Vises når prosjektet har planlagte datoer.</div>
+      <div id="pvaList"></div>
+    </section>
+
+    <!-- Vises bare når feltene finnes -->
+    <section class="card span6" id="delCard" hidden>
+      <h2>Fremdrift per Konstruksjons del</h2>
+      <div class="desc">Andel av m³ per status.</div>
+      <div class="legend" id="delLegend"></div>
+      <div id="delList"></div>
+    </section>
+    <section class="card span6" id="msCard" hidden>
+      <h2>Milepæler</h2>
+      <div class="desc">Fra «Milepels dato».</div>
+      <div id="msList"></div>
+    </section>
+
+    <!-- Forslag til flere kort -->
+    <section class="card span4 noprint"><h2>Bestillinger</h2><div class="desc">Forslag – innhold avtales</div><div class="placeholder">Betong og armering bestilt mot behov per uke</div></section>
+    <section class="card span4 noprint"><h2>Bemanning mot plan</h2><div class="desc">Forslag – innhold avtales</div><div class="placeholder">Timer/mannskap per uke mot m³ som skal støpes</div></section>
+    <section class="card span4 noprint"><h2>Åpne saker</h2><div class="desc">Forslag – innhold avtales</div><div class="placeholder">ToDo og BCF-saker i prosjektet</div></section>
+
+    <section class="card span12 noprint">
+      <details id="diagBox"><summary>Diagnose – hvor kommer tallene fra?</summary><pre class="diag" id="diagOut"></pre></details>
+    </section>
+  </div>
+
+ </div>
+  <script src="app.js"></script>
+</body>
+</html>
